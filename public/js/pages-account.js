@@ -109,7 +109,7 @@ function settingsTab() {
   <form class="card pad form" data-form="settings"><h3>Mes informations</h3>
     <div class="cols"><label class="lbl">Nom<input class="input" name="name" value="${me.name}" required maxlength="100"></label><label class="lbl">Téléphone<input class="input" name="phone" value="${me.phone || ''}"></label></div>
     <label class="lbl">Ma ville${citySelect('city_id', me.city_id, { placeholder: '—', byId: true })}</label>
-    ${me.role === 'parent' ? html`<label class="lbl">Villes préférées <span class="hint">(utilisées pour vos suggestions)</span><select class="input" name="preferred_cities" multiple size="5">${state.meta.cities.map((c) => html`<option value="${c.id}" ${me.preferred_cities.includes(c.id) ? 'selected' : ''}>${c.name}</option>`)}</select></label>` : ''}
+    ${me.role === 'parent' ? html`<div class="lbl">Villes préférées <span class="hint">(utilisées pour vos suggestions)</span><div class="pill-checks">${state.meta.cities.map((c) => html`<label><input type="checkbox" name="preferred_cities" value="${c.id}" ${me.preferred_cities.includes(c.id) ? 'checked' : ''}><span>${c.name}</span></label>`)}</div></div>` : ''}
     <label class="check"><input type="checkbox" name="email_notifications" ${me.email_notifications ? 'checked' : ''}> Recevoir aussi mes notifications par email</label>
     <p class="form-error" role="alert"></p><button class="btn btn-navy" type="submit">Enregistrer</button></form>
   <form class="card pad form" data-form="change-password" style="margin-top:16px"><h3>Changer de mot de passe</h3>
@@ -120,7 +120,7 @@ function settingsTab() {
     <button class="btn btn-ghost btn-sm" data-action="logout">Se déconnecter</button></div>`;
 }
 form('settings', async (f, d) => {
-  const prefs = f.elements.preferred_cities ? [...f.elements.preferred_cities.selectedOptions].map((o) => Number(o.value)) : [];
+  const prefs = [...f.querySelectorAll('input[name=preferred_cities]:checked')].map((o) => Number(o.value));
   await api('/api/me/settings', { method: 'PUT', body: { ...d, preferred_cities: prefs } });
   await refreshMe(); renderLayout(); toast('Paramètres enregistrés', 'ok');
 });
@@ -358,7 +358,7 @@ function profileEditor(p) {
     <fieldset><legend>Localisation & contact</legend><div class="form">
       <div class="cols"><label class="lbl"><span class="req">Ville</span>${citySelect('city_id', p.city_id, { placeholder: 'Choisir', byId: true, required: true })}</label><label class="lbl">Quartier<input class="input" name="district" value="${p.district || ''}" maxlength="100"></label></div>
       <label class="lbl">Adresse<input class="input" name="address" value="${p.address || ''}" maxlength="200"></label>
-      <div class="cols"><label class="lbl">Latitude <span class="hint">(facultatif)</span><input class="input" name="lat" value="${p.approx_location ? '' : p.lat ?? ''}" inputmode="decimal"></label><label class="lbl">Longitude<input class="input" name="lng" value="${p.approx_location ? '' : p.lng ?? ''}" inputmode="decimal"></label></div>
+      <div class="cols"><label class="lbl">Latitude (facultatif)<input class="input" name="lat" value="${p.approx_location ? '' : p.lat ?? ''}" inputmode="decimal"></label><label class="lbl">Longitude (facultatif)<input class="input" name="lng" value="${p.approx_location ? '' : p.lng ?? ''}" inputmode="decimal"></label></div>
       <button type="button" class="btn btn-ghost btn-sm" data-action="gps" style="justify-self:start">${icon('pin', 16)} Utiliser ma position actuelle (sur place)</button>
       <div class="cols"><label class="lbl">Téléphone<input class="input" name="phone" value="${p.phone || ''}"></label><label class="lbl">WhatsApp<input class="input" name="whatsapp" value="${p.whatsapp || ''}"></label></div>
       <div class="cols"><label class="lbl">Email officiel<input class="input" type="email" name="email" value="${p.email || ''}"></label><label class="lbl">Site web<input class="input" name="website" value="${p.website || ''}"></label></div>
@@ -437,7 +437,7 @@ addRoute('/espace-pro/annonce/:id', async (ctx) => {
         <div class="cols"><label class="lbl"><span class="req">Ville</span>${citySelect('city_id', l.city_id, { placeholder: 'Choisir', byId: true, required: true })}</label><label class="lbl">Quartier ou zone<input class="input" name="district" value="${v(l.district)}" maxlength="100"></label></div>
         <label class="lbl">Adresse<input class="input" name="address" value="${v(l.address)}" maxlength="200"></label>
         <div class="cols three"><label class="lbl">Cadre<select class="input" name="setting">${[['mixte', 'Intérieur & extérieur'], ['indoor', 'Intérieur (indoor)'], ['outdoor', 'Extérieur (outdoor)']].map(([k, lab]) => html`<option value="${k}" ${l.setting === k ? 'selected' : ''}>${lab}</option>`)}</select></label>
-        <label class="lbl">Latitude <span class="hint">(facultatif)</span><input class="input" name="lat" value="${l.approx_location ? '' : v(l.lat)}" inputmode="decimal"></label><label class="lbl">Longitude<input class="input" name="lng" value="${l.approx_location ? '' : v(l.lng)}" inputmode="decimal"></label></div>
+        <label class="lbl">Latitude (facultatif)<input class="input" name="lat" value="${l.approx_location ? '' : v(l.lat)}" inputmode="decimal"></label><label class="lbl">Longitude (facultatif)<input class="input" name="lng" value="${l.approx_location ? '' : v(l.lng)}" inputmode="decimal"></label></div>
         <button type="button" class="btn btn-ghost btn-sm" data-action="gps" style="justify-self:start">${icon('pin', 16)} Utiliser ma position actuelle (sur place)</button>
       </div></fieldset>
       <fieldset><legend>4. Calendrier</legend><div class="form">
@@ -475,7 +475,7 @@ addRoute('/espace-pro/annonce/:id', async (ctx) => {
       <fieldset><legend>9. Contact pour cette annonce</legend><p class="small muted">Laissez vide pour utiliser les coordonnées de votre profil (${p.phone || 'non renseigné'}).</p><div class="form">
         <div class="cols three"><label class="lbl">Téléphone<input class="input" name="contact_phone" value="${v(l.contact?.phone && l.contact.phone !== p.phone ? l.contact.phone : '')}"></label><label class="lbl">WhatsApp<input class="input" name="contact_whatsapp" value="${v(l.contact?.whatsapp && l.contact.whatsapp !== p.whatsapp ? l.contact.whatsapp : '')}"></label><label class="lbl">Email<input class="input" type="email" name="contact_email" value="${v(l.contact?.email)}"></label></div></div></fieldset>
       <p class="form-error" role="alert"></p>
-      <div class="row" style="position:sticky;bottom:70px;background:var(--bg);padding:10px 0;z-index:5"><button class="btn btn-primary btn-lg" type="submit" name="publish">${isNew || ['draft', 'expired'].includes(l.status) ? 'Publier l\'annonce' : 'Enregistrer les modifications'}</button>
+      <div class="row save-bar"><button class="btn btn-primary btn-lg" type="submit" name="publish">${isNew || ['draft', 'expired'].includes(l.status) ? 'Publier l\'annonce' : 'Enregistrer les modifications'}</button>
         ${isNew || l.status === 'draft' ? html`<button class="btn btn-ghost" type="button" data-action="save-draft">Enregistrer en brouillon</button>` : ''}
         ${!isNew ? html`<a class="btn btn-ghost" href="${l.url}">Aperçu</a>` : ''}</div>
     </form></div>`;

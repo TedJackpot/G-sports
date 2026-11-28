@@ -841,3 +841,14 @@ p { text-wrap: pretty; }
 /* Pied de carte : tarif puis échéance, sans débordement */
 .lcard-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
 .lcard-body { padding-right: 16px; }
+/* Espaces connectés */
+.btn-navy { background: var(--teal); color: #fff; }
+.btn-navy:hover { background: var(--teal-2); }
+.btn-turq { background: var(--teal-2); color: #fff; }
+@media (min-width: 1000px) {
+  .side-tabs a { border-left: 0; border-radius: 10px; padding-left: 12px; }
+  .side-tabs a.on { background: var(--mint-2); color: var(--teal); }
+}
+.save-bar { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 5; background: #fff; padding: 12px; margin: 0 -12px; border-radius: 14px; box-shadow: 0 -6px 18px rgba(29,95,102,.12); }
+@media (min-width: 1080px) { .save-bar { bottom: 12px; } }
+.pill-checks input:checked + span { background: var(--teal); border-color: var(--teal); }

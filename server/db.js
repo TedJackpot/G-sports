@@ -111,9 +111,9 @@ async function init() {
       }
       for (const t of TEMPLATES) await exec('INSERT INTO templates (slug, title, data) VALUES ($1, $2, $3)', [t.slug, t.title, JSON.stringify(t)]);
       await exec('INSERT INTO settings (key, value) VALUES ($1, $2) ON CONFLICT DO NOTHING', ['home', JSON.stringify({
-        heroTitle: "Trouvez l'activité qui fera grandir votre enfant.",
-        heroSubtitle: 'Sports, loisirs, clubs, coachs, stages et activités extrascolaires partout au Gabon.',
-        heroImage: 'basket-joie', slogan: 'À chaque jeune son activité. À chaque talent son terrain.', banner: '', holidays: [],
+        heroTitle: 'Trouvez votre activité, dès 5 ans.',
+        heroSubtitle: 'Sports, loisirs, culture, clubs, coachs et stages pour toute la famille, partout au Gabon.',
+        heroImage: 'basket-joie', slogan: 'À chacun son activité. À chaque talent son terrain.', banner: '', holidays: [],
       })]);
     });
   }

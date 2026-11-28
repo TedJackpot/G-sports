@@ -446,7 +446,7 @@ export function renderLayout() {
   $('#footer').innerHTML = String(html`<div class="container">
     <div class="cols">
       <div><a class="logo" href="/"><span class="wordmark"><b>G</b>-Sports</span></a>
-        <p class="footer-slogan">${state.meta?.home?.slogan || 'À chaque jeune son activité. À chaque talent son terrain.'}</p>
+        <p class="footer-slogan">${state.meta?.home?.slogan || 'À chacun son activité. À chaque talent son terrain.'}</p>
         ${installAvailable() ? html`<p style="margin-top:14px"><button class="btn btn-primary btn-sm" data-action="install">${icon('download', 16)} Installer l'application</button></p>` : ''}</div>
       <div><h4>Explorer</h4><ul><li><a href="/activites">Toutes les activités</a></li><li><a href="/sports">Sports</a></li><li><a href="/extrascolaire">Extrascolaire</a></li><li><a href="/stages">Stages</a></li><li><a href="/camps">Camps de vacances</a></li><li><a href="/calendrier">Calendrier</a></li><li><a href="/carte">Carte du Gabon</a></li></ul></div>
       <div><h4>Professionnels</h4><ul><li><a href="/inscription-pro">Référencer mon activité</a></li><li><a href="/publier">Publier une annonce</a></li><li><a href="/modeles">Modèles d'annonces</a></li><li><a href="/clubs">Clubs & salles</a></li><li><a href="/coachs">Coachs</a></li></ul></div>

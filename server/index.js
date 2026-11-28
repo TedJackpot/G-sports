@@ -111,7 +111,7 @@ function template() {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DEFAULT_DESC = "G-Sports : trouver une activité sportive, artistique, éducative ou de loisirs dès 5 ans partout au Gabon : enfants, ados et adultes. Tarifs, horaires et modalités d'inscription.";
 const STATIC_PAGES = {
-  '/': ['G-Sports – Trouvez l\'activité qui fera grandir votre enfant', DEFAULT_DESC],
+  '/': ['G-Sports – Activités sportives et culturelles dès 5 ans au Gabon', DEFAULT_DESC],
   '/activites': ['Explorer les activités au Gabon : enfants, jeunes et adultes', 'Recherchez par ville, âge, catégorie, tarif et disponibilités parmi les activités référencées au Gabon.'],
   '/recherche': ['Recherche avancée – G-Sports', 'Filtres avancés : ville, province, âge, niveau, tarif, dates, vacances, week-end, indoor/outdoor.'],
   '/sports': ['Sports pour enfants, ados et adultes au Gabon', 'Football, basketball, natation, arts martiaux, tennis, athlétisme… Trouvez un club ou un coach.'],
