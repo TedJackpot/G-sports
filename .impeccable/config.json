@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "public/offline.html"
+        ],
+        "createdAt": "2026-11-28T22:56:02.553Z",
+        "reason": "regex scan of app.css via offline.html: the ticker of open registrations is intentional, stops under reduced motion"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "public/css/app.css"
+        ],
+        "createdAt": "2026-11-28T22:56:29.895Z",
+        "reason": "user requested an illuminated multicolour G-Sports wordmark; remaining gradient text is only .wordmark"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "public/offline.html"
+        ],
+        "createdAt": "2026-11-28T22:56:31.437Z",
+        "reason": "offline page inherits the user-requested wordmark gradient from app.css"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "public/offline.html"
+        ],
+        "createdAt": "2026-11-28T22:59:35.877Z",
+        "reason": "rgba(14,34,56) is the ink-navy elevation shadow with a 14px offset on a light mint page, not a glow"
+      }
+    ]
+  }
+}
