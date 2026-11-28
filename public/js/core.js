@@ -70,18 +70,7 @@ export async function render() {
   if (out !== undefined) app.innerHTML = String(out);
   updateNav();
   for (const fn of mountHooks.splice(0)) { try { fn(); } catch (e) { console.error(e); } }
-  revealSections();
   if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-}
-// Apparition douce des sections au défilement (désactivée si « réduire les animations »)
-let revealObs = null;
-function revealSections() {
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  revealObs?.disconnect();
-  revealObs = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -8% 0px' });
-  $$('#app .section').forEach((s, i) => { if (i === 0) return; s.classList.add('reveal'); revealObs.observe(s); });
 }
 export function navigate(url, { replace = false } = {}) {
   if (url === location.pathname + location.search && !replace) { render(); return; }
@@ -202,7 +191,7 @@ const ICONS = {
   age: '<circle cx="12" cy="7" r="3"/><path d="M7 21v-5a5 5 0 0 1 10 0v5"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  check: '<path d="M5 12l5 5L20 7"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  check: '<path d="M5 12l5 5L20 7"/>', trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>', shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>', download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',
 };
 export const icon = (n, size = 20) => raw(`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`);
@@ -324,7 +313,7 @@ export function profileCard(p) {
   </a>`;
 }
 export function emptyCity(cityName, { what } = {}) {
-  return html`<div class="empty"><div class="ico">🔎</div>
+  return html`<div class="empty">
     <h3>${cityName ? `Aucune ${what || 'activité'} référencée à ${cityName} pour le moment` : 'Aucun résultat pour ces critères'}</h3>
     <p>${cityName ? 'Nous recherchons actuellement des activités dans cette ville. Vous pouvez nous aider à enrichir G-Sports en invitant un club ou un coach à s\'inscrire.' : 'Essayez d\'élargir votre recherche : autre ville, autre tranche d\'âge ou moins de filtres.'}</p>
     <div class="row" style="justify-content:center">
@@ -375,14 +364,14 @@ export const skeletonGrid = (n = 4) => html`<div class="grid cards">${Array.from
 export const skeletonPage = () => String(html`<div class="container" style="padding:30px 16px"><div class="skel" style="height:120px;margin-bottom:20px"></div>${skeletonGrid(4)}</div>`);
 export function errorView(e) {
   const offline = navigator.onLine === false;
-  return html`<div class="container" style="padding:40px 16px"><div class="empty"><div class="ico">${offline ? '📶' : '⚠️'}</div>
+  return html`<div class="container" style="padding:40px 16px"><div class="empty">
     <h3>${offline ? 'Vous êtes hors connexion' : e.status === 404 ? 'Contenu introuvable' : e.status === 401 ? 'Connexion requise' : 'Un problème est survenu'}</h3>
     <p>${offline ? "Cette page n'est pas encore disponible hors connexion. Les informations affichées hors ligne peuvent ne pas être à jour." : e.message}</p>
     <div class="row" style="justify-content:center">${e.status === 401 ? html`<a class="btn btn-primary" href="/connexion?retour=${encodeURIComponent(location.pathname + location.search)}">Se connecter</a>` : html`<button class="btn btn-primary" data-action="reload">Réessayer</button>`}
     <a class="btn btn-ghost" href="/">Accueil</a></div></div></div>`;
 }
 action('reload', () => render());
-export const notFound = () => { setMeta('Page introuvable'); return html`<div class="container" style="padding:40px 16px"><div class="empty"><div class="ico">🧭</div><h3>Page introuvable</h3><p>Cette page n'existe pas ou a été déplacée.</p><a class="btn btn-primary" href="/">Retour à l'accueil</a></div></div>`; };
+export const notFound = () => { setMeta('Page introuvable'); return html`<div class="container" style="padding:40px 16px"><div class="empty"><h3>Page introuvable</h3><p>Cette page n'existe pas ou a été déplacée.</p><a class="btn btn-primary" href="/">Retour à l'accueil</a></div></div>`; };
 
 // Exiger une connexion
 export function requireLogin(roles) {

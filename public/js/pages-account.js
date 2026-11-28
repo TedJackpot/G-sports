@@ -99,9 +99,9 @@ function tabs(base, items, current) {
 async function notificationsTab() {
   const r = await api('/api/me/notifications');
   if (r.items.some((n) => !n.read_at)) { api('/api/me/notifications/read', { method: 'POST' }).then(() => { state.unread = 0; renderLayout(); }).catch(() => {}); }
-  return html`<h2>Notifications</h2>${r.items.length ? html`<div class="grid" style="gap:8px">${r.items.map((n) => html`<div class="notif ${n.read_at ? '' : 'unread'}"><div style="font-size:1.3rem">${{ alerte: '🔔', demande: '📩', reponse: '💬', validation: '✅', expiration: '⏰', favori: '❤️', deadline: '📅', moderation: '🛡️', signalement: '🚩', info: 'ℹ️' }[n.type] || '•'}</div>
+  return html`<h2>Notifications</h2>${r.items.length ? html`<div class="grid" style="gap:8px">${r.items.map((n) => html`<div class="notif ${n.read_at ? '' : 'unread'}"><div class="notif-ic" aria-hidden="true">${icon({ alerte: 'bell', demande: 'mail', reponse: 'mail', validation: 'check', expiration: 'cal', favori: 'heart', deadline: 'cal', moderation: 'shield', signalement: 'flag' }[n.type] || 'bell', 18)}</div>
     <div style="flex:1"><b>${n.title}</b>${n.body ? html`<div class="small">${n.body}</div>` : ''}<div class="small muted">${fmtDateTime(n.created_at)}</div></div>${n.link ? html`<a class="btn btn-ghost btn-sm" href="${n.link}">Voir</a>` : ''}</div>`)}</div>`
-    : html`<div class="empty"><div class="ico">🔕</div><p>Aucune notification.</p></div>`}`;
+    : html`<div class="empty"><p>Aucune notification.</p></div>`}`;
 }
 function settingsTab() {
   const me = state.me;
@@ -140,12 +140,12 @@ addRoute('/espace-parent', async (ctx) => {
     const [ch, req] = await Promise.all([api('/api/me/children'), api('/api/me/requests')]);
     const city = cityById(state.me.preferred_cities?.[0] || state.me.city_id);
     const sugg = await Promise.all(ch.items.map((c) => api('/api/listings?' + new URLSearchParams({ age: c.age, limit: 4, ...(city ? { city: city.slug } : {}) })).then((r) => ({ c, items: r.items }))));
-    body = html`<h2>Bonjour ${state.me.name.split(' ')[0]} 👋</h2>
+    body = html`<h2>Bonjour ${state.me.name.split(' ')[0]}</h2>
       <div class="kpis"><div class="kpi accent"><b>${ch.items.length}</b><span>Enfant${ch.items.length > 1 ? 's' : ''}</span></div><div class="kpi"><b>${state.favs.size}</b><span>Favoris</span></div><div class="kpi"><b>${req.items.length}</b><span>Demandes envoyées</span></div><div class="kpi"><b>${req.items.filter((r) => r.reply).length}</b><span>Réponses reçues</span></div></div>
       ${!ch.items.length ? html`<div class="notice" style="margin-top:16px">Ajoutez vos enfants (prénom et âge uniquement) pour recevoir des suggestions adaptées à chacun. <a href="/espace-parent?tab=enfants">Ajouter un enfant</a></div>` : ''}
       ${sugg.map(({ c, items }) => html`<div style="margin-top:22px"><div class="row between"><h3 style="margin:0">Pour ${c.nickname} (${c.age} ans)${city ? ` à ${city.name}` : ''}</h3><a class="btn btn-ghost btn-sm" href="/activites?age=${c.age}${city ? '&city=' + city.slug : ''}">Tout voir</a></div>
         ${items.length ? html`<div class="grid cards" style="margin-top:10px">${items.map(listingCard)}</div>` : html`<p class="muted">Aucune activité référencée pour cet âge${city ? ' dans cette ville' : ''} pour le moment. <a href="/activites?age=${c.age}">Élargir à tout le Gabon</a></p>`}</div>`)}
-      <div class="quick" style="margin-top:22px"><a href="/activites">${raw('<span class="ic">🔎</span>')}Trouver une activité</a><a href="/espace-parent?tab=alertes">${raw('<span class="ic">🔔</span>')}Créer une alerte</a><a href="/calendrier">${raw('<span class="ic">📅</span>')}Dates d'inscription</a></div>`;
+      <div class="quick" style="margin-top:22px"><a href="/activites">Trouver une activité</a><a href="/espace-parent?tab=alertes">Créer une alerte</a><a href="/calendrier">Dates d'inscription</a></div>`;
   } else if (tab === 'enfants') {
     const r = await api('/api/me/children');
     body = html`<h2>Mes enfants</h2><p class="muted">Profils privés, jamais visibles publiquement. Seuls un prénom (ou surnom) et l'âge sont enregistrés.</p>
@@ -222,8 +222,8 @@ addRoute('/espace-pro', async (ctx) => {
       <div class="kpis" style="margin-top:16px"><div class="kpi accent"><b>${d.stats.active}</b><span>Annonces actives</span></div><div class="kpi"><b>${d.stats.requests}</b><span>Demandes reçues${d.stats.new_requests ? ` (${d.stats.new_requests} nouvelles)` : ''}</span></div><div class="kpi"><b>${d.stats.views}</b><span>Vues</span></div><div class="kpi"><b>${d.stats.favorites}</b><span>Favoris enregistrés</span></div></div>
       <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${d.stats.inscriptions}</b><span>Inscriptions en cours</span></div><div class="kpi"><b>${d.stats.pending}</b><span>En attente</span></div><div class="kpi"><b>${d.expiring.length}</b><span>Expirent sous 14 j</span></div><div class="kpi"><b>${d.stats.expired}</b><span>Expirées</span></div></div>
       <h3 style="margin-top:22px">Actions rapides</h3>
-      <div class="quick"><a href="/espace-pro/annonce/nouvelle"><span class="ic">📣</span>Publier une annonce</a><a href="/espace-pro/annonce/nouvelle?kind=activite"><span class="ic">⚽</span>Ajouter une activité</a><a href="/espace-pro/annonce/nouvelle?kind=stage"><span class="ic">🏅</span>Ajouter un stage</a>
-        <a href="/espace-pro/annonce/nouvelle?kind=camp"><span class="ic">🏕️</span>Ajouter un camp</a><a href="/espace-pro?tab=profil"><span class="ic">✏️</span>Modifier mon profil</a><a href="/espace-pro?tab=demandes"><span class="ic">📩</span>Voir mes contacts</a></div>
+      <div class="quick"><a href="/espace-pro/annonce/nouvelle">Publier une annonce</a><a href="/espace-pro/annonce/nouvelle?kind=activite">Ajouter une activité</a><a href="/espace-pro/annonce/nouvelle?kind=stage">Ajouter un stage</a>
+        <a href="/espace-pro/annonce/nouvelle?kind=camp">Ajouter un camp</a><a href="/espace-pro?tab=profil">Modifier mon profil</a><a href="/espace-pro?tab=demandes">Voir mes contacts</a></div>
       ${d.expiring.length ? html`<h3 style="margin-top:22px">Annonces expirant bientôt</h3><div class="grid" style="gap:8px">${d.expiring.map((l) => html`<div class="item-row"><div class="grow"><b>${l.title}</b><div class="small muted">Expire le ${fmtDate(l.expires_at)}</div></div><a class="btn btn-ghost btn-sm" href="/espace-pro/annonce/${l.id}">Modifier les dates</a></div>`)}</div>` : ''}
       <h3 style="margin-top:22px">Derniers contacts</h3>${reqs.length ? html`<div class="grid" style="gap:8px">${reqs.map((r) => html`<div class="item-row"><div class="grow"><b>${r.parent_name}</b> · ${r.type_label}<div class="small muted">${r.ltitle || r.activity || ''} · ${fmtDateTime(r.created_at)}</div></div>${r.status === 'nouveau' ? html`<span class="badge nouveau">Nouveau</span>` : ''}</div>`)}</div><p><a href="/espace-pro?tab=demandes">Toutes les demandes →</a></p>` : html`<p class="muted">Aucune demande pour le moment.</p>`}
       <h3 style="margin-top:22px">Calendrier des activités</h3>${upcoming.length ? html`<div class="grid" style="gap:8px">${upcoming.map((l) => html`<div class="event-row"><div class="date">${(l.start_date || l.reg_end).slice(8)}<small>${fmtDate(l.start_date || l.reg_end).split(' ')[1]}</small></div><div><b>${l.title}</b><div class="small muted">${l.start_date ? 'Début ' + fmtDate(l.start_date) : ''}${l.reg_end ? ' · Inscriptions jusqu\'au ' + fmtDate(l.reg_end) : ''}</div></div></div>`)}</div>` : html`<p class="muted">Ajoutez des dates à vos annonces pour les voir ici.</p>`}`;
@@ -231,7 +231,7 @@ addRoute('/espace-pro', async (ctx) => {
     const groups = [['published', 'Annonces actives'], ['pending', 'En attente de validation'], ['draft', 'Brouillons'], ['suspended', 'Suspendues'], ['expired', 'Expirées']];
     body = html`<div class="row between"><h2 style="margin:0">Mes annonces</h2><a class="btn btn-primary" href="/espace-pro/annonce/nouvelle">${icon('plus', 18)} Nouvelle annonce</a></div>
       ${d.listings.length ? groups.map(([st, label]) => { const items = d.listings.filter((l) => l.status === st); return items.length ? html`<h3 style="margin-top:20px">${label} (${items.length})</h3><div class="grid" style="gap:10px">${items.map((l) => html`<div class="item-row">
-        ${l.cover ? html`<img class="thumb" src="${l.cover}" alt="">` : html`<div class="thumb avatar" style="width:84px;height:64px;border-radius:10px">${l.group?.icon || '⭐'}</div>`}
+        ${l.cover ? html`<img class="thumb" src="${l.cover}" alt="">` : html`<div class="thumb avatar" style="width:84px;height:64px;border-radius:10px">${icon('star', 26)}</div>`}
         <div class="grow"><span class="badge ${STATUS[l.status][1]}">${STATUS[l.status][0]}</span> ${l.is_demo ? html`<span class="badge demo">Exemple</span>` : ''}<div style="font-weight:700;margin-top:4px">${l.title}</div>
           <div class="small muted">${l.kind_label} · ${l.city.name} · ${fmtAge(l.age_min, l.age_max)} · ${l.views} vues · ${l.favorites} favoris · ${l.requests} demandes${l.expires_at ? ' · expire le ' + fmtDate(l.expires_at) : ''}</div>
           ${l.admin_note ? html`<div class="small" style="color:var(--danger)">Modération : ${l.admin_note}</div>` : ''}</div>
@@ -240,8 +240,8 @@ addRoute('/espace-pro', async (ctx) => {
           ${l.status === 'suspended' && !l.admin_note ? html`<button class="btn btn-ghost btn-sm" data-action="l-act" data-a="resume" data-id="${l.id}">Réactiver</button>` : ''}
           ${l.status === 'expired' || (l.status === 'published' && l.expires_at && l.expires_at <= new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10)) ? html`<button class="btn btn-turq btn-sm" data-action="l-act" data-a="renew" data-id="${l.id}">Renouveler</button>` : ''}
           <button class="btn btn-ghost btn-sm" data-action="l-act" data-a="duplicate" data-id="${l.id}">Dupliquer</button>
-          <button class="btn btn-ghost btn-sm" data-action="l-del" data-id="${l.id}" aria-label="Supprimer">🗑</button></div></div>`)}</div>` : ''; })
-        : html`<div class="empty" style="margin-top:16px"><div class="ico">📣</div><h3>Aucune annonce</h3><p>Publiez votre première annonce, ou partez d'un modèle.</p><div class="row" style="justify-content:center"><a class="btn btn-primary" href="/espace-pro/annonce/nouvelle">Publier une annonce</a><a class="btn btn-ghost" href="/modeles">Modèles</a></div></div>`}`;
+          <button class="btn btn-ghost btn-sm" data-action="l-del" data-id="${l.id}" aria-label="Supprimer">${icon('trash', 18)}</button></div></div>`)}</div>` : ''; })
+        : html`<div class="empty" style="margin-top:16px"><h3>Aucune annonce</h3><p>Publiez votre première annonce, ou partez d'un modèle.</p><div class="row" style="justify-content:center"><a class="btn btn-primary" href="/espace-pro/annonce/nouvelle">Publier une annonce</a><a class="btn btn-ghost" href="/modeles">Modèles</a></div></div>`}`;
   } else if (tab === 'demandes') {
     const r = await api('/api/pro/requests');
     const ST = { nouveau: 'Nouveau', lu: 'Lu', repondu: 'Répondu', archive: 'Archivé' };
@@ -257,7 +257,7 @@ addRoute('/espace-pro', async (ctx) => {
           <button class="btn btn-navy btn-sm" data-action="reply" data-id="${q.id}">Répondre</button>
           ${q.status === 'nouveau' ? html`<button class="btn btn-ghost btn-sm" data-action="req-status" data-id="${q.id}" data-s="lu">Marquer comme lu</button>` : ''}
           ${q.status !== 'archive' ? html`<button class="btn btn-ghost btn-sm" data-action="req-status" data-id="${q.id}" data-s="archive">Archiver</button>` : ''}</div></div>`)}</div>`
-        : html`<div class="empty"><div class="ico">📩</div><p>Aucune demande pour le moment. Complétez votre profil et publiez des annonces détaillées pour être contacté.</p></div>`}`;
+        : html`<div class="empty"><p>Aucune demande pour le moment. Complétez votre profil et publiez des annonces détaillées pour être contacté.</p></div>`}`;
   } else if (tab === 'profil') body = profileEditor(p);
   else if (tab === 'calendrier') {
     const evs = [];
@@ -293,7 +293,7 @@ function formulasBlock(list) {
     <label class="lbl small">Nom<input class="input" data-f="name" value="${fo.name}" maxlength="80" placeholder="Séance découverte"></label>
     <label class="lbl small">Prix<input class="input" data-f="price" value="${fo.price}" maxlength="60" placeholder="5 000 FCFA"></label>
     <label class="lbl small">Détails<input class="input" data-f="details" value="${fo.details}" maxlength="300" placeholder="Durée, contenu…"></label>
-    <button type="button" class="btn btn-ghost btn-sm" data-action="del-formula" data-i="${i}" aria-label="Retirer">✕</button></div>`)}</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-action="del-formula" data-i="${i}" aria-label="Retirer">${icon('close', 16)}</button></div>`)}</div>
     <div class="row" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" data-action="add-formula">${icon('plus', 16)} Ajouter une formule</button>
     <span class="small muted">Suggestions :</span>${['Séance découverte', 'Séance individuelle', 'Pack 4 séances', 'Pack 8 séances', 'Coaching mensuel', 'Coaching en groupe', 'Stage intensif', 'Programme vacances'].map((n) => html`<button type="button" class="chip" style="font-size:.78rem;padding:4px 10px" data-action="add-formula" data-n="${n}">${n}</button>`)}</div>`;
 }
@@ -303,7 +303,7 @@ function readFormulas() {
 action('add-formula', (el) => { profFormulas = readFormulas(); profFormulas.push({ name: el.dataset.n || '', price: '', details: '' }); $('#formulas-wrap').innerHTML = String(formulasBlock(profFormulas)); });
 action('del-formula', (el) => { profFormulas = readFormulas().filter((_, i) => i !== Number(el.dataset.i)); $('#formulas-wrap').innerHTML = String(formulasBlock(profFormulas)); });
 function photosBlock(id, list, max) {
-  return html`<div class="photo-grid" id="${id}">${list.map((u, i) => html`<div class="ph"><img src="${u}" alt=""><button type="button" data-action="del-photo" data-g="${id}" data-i="${i}" aria-label="Retirer la photo">✕</button></div>`)}
+  return html`<div class="photo-grid" id="${id}">${list.map((u, i) => html`<div class="ph"><img src="${u}" alt=""><button type="button" data-action="del-photo" data-g="${id}" data-i="${i}" aria-label="Retirer la photo">${icon('close', 16)}</button></div>`)}
     ${list.length < max ? html`<button type="button" class="add" data-action="add-photo" data-g="${id}">${icon('plus')}<br>Ajouter</button>` : ''}</div>`;
 }
 const photoStores = { 'prof-photos': () => profPhotos, 'lst-photos': () => editorPhotos };

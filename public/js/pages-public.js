@@ -45,7 +45,6 @@ async function refreshFinder() {
 action('pick-fam', (el) => { finder.what = finder.what === el.dataset.v ? '' : el.dataset.v; refreshFinder(); });
 action('pick-age', (el) => { finder.age = finder.age === el.dataset.v ? '' : el.dataset.v; refreshFinder(); });
 action('finder-go', () => navigate(finderUrl()));
-action('go-age', (el) => navigate('/activites?age=t:' + el.dataset.v));
 document.addEventListener('change', (e) => { if (e.target.id === 'finder-city') { finder.city = e.target.value; if (finder.city) lsSet('gs_city', finder.city); refreshFinder(); } });
 
 addRoute('/', async () => {
@@ -66,16 +65,16 @@ addRoute('/', async () => {
   return html`
   <section class="bento-hero"><div class="container">
     <div class="bento">
-      <a class="bcard b-age" href="/activites">
-        <h2 class="btitle">Programmes par âge</h2>
-        <div class="bphoto"><img src="${photo('basket-joie')}" alt="Enfants souriants courant avec des ballons de basket">
-          <div class="age-badges" role="group" aria-label="Choisir un âge">${Object.entries(AGE_GROUP_LABELS).map(([k, l], i) => html`<span class="age-badge c${i % 3}" data-action="go-age" data-v="${k}" title="${l}">${({ adultes: '18+', seniors: '60+' })[k] || l.replace(' ans', '')}</span>`)}</div></div>
-      </a>
+      <div class="bcard b-age">
+        <h2 class="btitle"><a href="/activites">Programmes par âge</a></h2>
+        <div class="bphoto"><img src="${photo('basket-joie')}" alt="Enfants souriants courant avec des ballons de basket"></div>
+        <nav class="age-strip" aria-label="Choisir un âge">${Object.entries(AGE_GROUP_LABELS).map(([k, l], i) => html`<a class="age-badge c${i % 3}" href="/activites?age=t:${k}" title="${l}" aria-label="${l}">${({ adultes: '18+', seniors: '60+' })[k] || l.replace(' ans', '')}</a>`)}</nav>
+      </div>
       <div class="bcenter">
         <span class="wordmark xl"><b>G</b>-Sports</span>
         <p class="tagline">Activités sportives et culturelles<br>dès 5 ans, pour toute la famille, partout au Gabon</p>
         <form class="mini-search" data-form="hero-search" role="search">
-          <input name="q" list="dl-acts" placeholder="Football, danse, natation…" aria-label="Activité recherchée" autocomplete="off">
+          <input name="q" list="dl-acts" placeholder="Foot, danse, judo…" aria-label="Activité recherchée" autocomplete="off">
           ${citySelect('city', prefCityObj?.slug, { placeholder: 'Ville', cls: '' })}
           <button class="btn btn-teal" type="submit">Trouver</button>
           <datalist id="dl-acts">${m.groups.flatMap((g) => [html`<option value="${g.name}">`, ...g.categories.map((c) => html`<option value="${c.name}">`)])}</datalist>
@@ -115,17 +114,17 @@ addRoute('/', async () => {
   ${home.posts.map((p) => html`<div class="container"><p class="notice"><b>${p.title}</b> — ${p.body.slice(0, 220)} ${p.link ? html`<a href="${p.link}">En savoir plus</a>` : ''}</p></div>`)}
   ${hasDemo ? html`<div class="container"><p class="notice demo"><b>Exemples fictifs.</b> Les annonces marquées ainsi montrent la présentation d'une offre ; elles ne correspondent à aucune activité réelle.</p></div>` : ''}
 
-  ${section('Inscriptions ouvertes', "Classées par date limite : ne laissez pas passer la rentrée.", '/activites?open=1&sort=inscription', entries(home.open, "Aucune période d'inscription ouverte en ce moment."), { tone: 'c-turq' })}
-  ${section('Stages et camps à venir', 'Dates, programme, encadrement, repas et transport.', '/stages', entries(home.camps, 'Aucun stage ou camp annoncé pour le moment.'), { tone: 'c-sun' })}
-  ${section('Nouvelles annonces', 'Les dernières publications des clubs et des coachs.', '/annonces', entries(home.newest))}
+  ${home.open.length ? section('Inscriptions ouvertes', "Classées par date limite : ne laissez pas passer la rentrée.", '/activites?open=1&sort=inscription', entries(home.open), { tone: 'c-turq' }) : ''}
+  ${home.camps.length ? section('Stages et camps à venir', 'Dates, programme, encadrement, repas et transport.', '/stages', entries(home.camps), { tone: 'c-sun' }) : ''}
+  ${home.newest.length ? section('Nouvelles annonces', 'Les dernières publications des clubs et des coachs.', '/annonces', entries(home.newest)) : ''}
   ${section('Par budget', "Tarifs annoncés par les organisateurs, réglés directement auprès d'eux.", '/activites?sort=prix', html`
     <div class="budgets">${[[10000, "≤ 10 000 FCFA"], [25000, "≤ 25 000 FCFA"], [50000, "≤ 50 000 FCFA"]].map(([v, l]) => html`<a href="/activites?maxprice=${v}&sort=prix"><b>${l}</b><span>par période</span></a>`)}<a href="/activites?free=1"><b>Activités gratuites</b><span>proposées sans frais</span></a></div>
-    ${entries(home.free, 'Aucune activité à moins de 10 000 FCFA annoncée pour le moment.')}`, { linkLabel: 'Trier par tarif', tone: 'c-pink' })}
-  ${section('Pendant les vacances', 'Les activités proposées pendant les vacances scolaires.', '/activites?holidays=1', entries(home.holidays, 'Aucune activité de vacances annoncée pour le moment.'), { tone: 'c-green' })}
+    ${home.free.length ? entries(home.free) : ''}`, { linkLabel: 'Trier par tarif', tone: 'c-pink' })}
+  ${home.holidays.length ? section('Pendant les vacances', 'Les activités proposées pendant les vacances scolaires.', '/activites?holidays=1', entries(home.holidays), { tone: 'c-green' }) : ''}
   ${section('Par ville', 'Les 9 provinces sont couvertes par la recherche.', '/carte', html`<div class="city-cloud">
     ${home.cityCounts.map((c) => html`<a href="/activites/${c.slug}" class="${c.n ? 'has' : ''}">${c.name}${c.n ? html` <b>${c.n}</b>` : ''}</a>`)}<a href="/activites" class="other">Autre localité…</a></div>`, { linkLabel: 'Carte du Gabon', tone: 'navy' })}
-  ${section('Clubs et salles', prefCityObj ? `Autour de ${prefCityObj.name} en priorité.` : 'Clubs sportifs, gymnases, associations et centres de loisirs.', '/clubs', clubs.length ? html`<div class="pcards">${clubs.slice(0, 6).map(profileCard)}</div>` : entries([], 'Aucun club référencé pour le moment.'))}
-  ${section('Coachs indépendants', 'Cours individuels ou en groupe, en salle, en extérieur ou à domicile.', '/coachs', home.coaches.length ? html`<div class="pcards">${home.coaches.slice(0, 6).map(profileCard)}</div>` : entries([], 'Aucun coach référencé pour le moment.'), { tone: 'c-violet' })}
+  ${clubs.length ? section('Clubs et salles', prefCityObj ? `Autour de ${prefCityObj.name} en priorité.` : 'Clubs sportifs, gymnases, associations et centres de loisirs.', '/clubs', html`<div class="pcards">${clubs.slice(0, 6).map(profileCard)}</div>`) : ''}
+  ${home.coaches.length ? section('Coachs indépendants', 'Cours individuels ou en groupe, en salle, en extérieur ou à domicile.', '/coachs', html`<div class="pcards">${home.coaches.slice(0, 6).map(profileCard)}</div>`, { tone: 'c-violet' }) : ''}
   ${home.discover.length ? section("Journées découverte et séances d'essai", "Pour essayer avant de s'engager.", '/activites?kind=decouverte,essai,portes-ouvertes', entries(home.discover)) : ''}
   ${section("S'inscrire, mode d'emploi", 'Ce que les parents demandent le plus souvent.', '/comment-ca-marche', html`<ol class="steps">
     <li style="--c:#18A058"><h3>Choisir</h3><p>Activité, âge, ville : seules les offres adaptées apparaissent.</p></li>
@@ -133,8 +132,7 @@ addRoute('/', async () => {
     <li style="--c:#F5A300"><h3>Vérifier</h3><p>Date limite, documents demandés : certificat médical, photo, autorisation parentale.</p></li>
     <li style="--c:#E5383B"><h3>Contacter</h3><p>Appel, WhatsApp ou message, directement avec le club ou le coach.</p></li></ol>`, { linkLabel: 'En savoir plus' })}
   <section class="section"><div class="container"><div class="pro-band">
-    <div><p class="eyebrow">Clubs · Associations · Gymnases · Coachs · Organisateurs</p>
-      <h2>Présentez vos activités aux familles de votre ville</h2>
+    <div><h2>Présentez vos activités aux familles de votre ville</h2>
       <p>Un profil, autant d'annonces que nécessaire (saison, stages, camps, portes ouvertes, séances d'essai) et les demandes des parents reçues directement sur votre téléphone.</p>
       <div class="row"><a class="btn btn-primary" href="/inscription-pro">Référencer mon activité</a><a class="btn btn-light" href="/modeles">Voir les modèles d'annonces</a></div></div>
     <div class="pro-pictos">${['football', 'combat', 'danse', 'natation', 'musique', 'robot'].map((k, i) => html`<span style="--c:${['#18A058', '#102C46', '#E83E8C', '#1668E3', '#7B4DFF', '#0FA3B1'][i]}">${raw(picto(k, { size: 44 }))}</span>`)}
@@ -268,7 +266,7 @@ async function explorePage(ctx, preset = {}) {
         </select>
         <div class="seg" role="group" aria-label="Affichage"><button class="${view === 'grid' ? 'on' : ''}" data-action="view" data-v="grid" aria-label="Affichage cartes">${icon('grid', 16)}</button><button class="${view === 'list' ? 'on' : ''}" data-action="view" data-v="list" aria-label="Affichage liste">${icon('list', 16)}</button></div>
       </div>
-      ${active.length ? html`<div class="active-filters">${active.map(([k, l]) => html`<button class="chip" data-action="drop-filter" data-k="${k}">${l} ✕</button>`)}</div>` : ''}
+      ${active.length ? html`<div class="active-filters">${active.map(([k, l]) => html`<button class="chip" data-action="drop-filter" data-k="${k}">${l} ${icon('close', 14)}</button>`)}</div>` : ''}
       ${f.sort === 'proximite' && !f.lat ? html`<div class="notice" style="margin-bottom:12px">Pour trier par proximité, autorisez ponctuellement l'accès à votre position. Elle n'est ni enregistrée ni partagée. <button class="link-btn" data-action="near-me">Utiliser ma position</button></div>` : ''}
       ${data.items.some((l) => l.is_demo) ? html`<div class="notice demo" style="margin-bottom:12px">Les annonces « Exemple fictif » servent uniquement d'illustration.</div>` : ''}
       ${data.items.length ? html`<div class="grid cards ${view === 'list' ? 'list-view' : ''}" style="${view === 'list' ? 'grid-template-columns:1fr' : ''}">${data.items.map(listingCard)}</div>`
@@ -457,7 +455,7 @@ form('contact-request', async (f, d) => {
   const r = await api('/api/contact-requests', { method: 'POST', body: { ...d, listing_id: d.listing_id || undefined, profile_id: d.profile_id || undefined } });
   const wa = r.contact.whatsapp ? `https://wa.me/${r.contact.whatsapp.replace(/[^0-9]/g, '')}` : null;
   f.closest('.box').innerHTML = String(html`<button class="icon-btn close" data-action="close-modal" aria-label="Fermer">${icon('close')}</button>
-    <div class="center"><div style="font-size:3rem">✅</div><h2>Demande envoyée</h2><p class="muted">Le professionnel a reçu votre demande et vous répondra directement. ${state.me ? 'Vous pouvez la suivre dans votre espace parent.' : ''}</p></div>
+    <div class="center"><div class="done-ic" aria-hidden="true">${icon('check', 34)}</div><h2>Demande envoyée</h2><p class="muted">Le professionnel a reçu votre demande et vous répondra directement. ${state.me ? 'Vous pouvez la suivre dans votre espace parent.' : ''}</p></div>
     ${r.contact.phone || wa || r.contact.email ? html`<div class="card pad" style="background:var(--bg)"><b>Coordonnées du professionnel</b>
       <div class="row" style="margin-top:10px">${r.contact.phone ? html`<a class="btn btn-ghost" href="tel:${r.contact.phone.replace(/\s/g, '')}" data-external>${icon('phone', 18)} ${r.contact.phone}</a>` : ''}
       ${wa ? html`<a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener" data-external>${icon('wa', 18)} WhatsApp</a>` : ''}
@@ -588,7 +586,7 @@ addRoute('/calendrier', async (ctx) => {
   const upcomingHol = holidays.filter((h) => h.end >= todayStr()).slice(0, 4);
   return html`<div class="page-head"><div class="container"><div class="crumbs"><a href="/">Accueil</a> › Calendrier</div><h1>Calendrier</h1><p>Ouvertures et dates limites d'inscription, débuts de stages et de camps.</p></div></div>
   <div class="container" style="padding:20px 16px 40px"><div class="grid" style="gap:20px">
-    ${upcomingHol.length ? html`<div class="card pad"><h3>Prochaines vacances scolaires</h3><div class="row">${upcomingHol.map((h) => html`<a class="chip" href="/activites?holidays=1&from=${h.start}&to=${h.end}">🏖️ ${h.name} : ${fmtDate(h.start)} → ${fmtDate(h.end)}</a>`)}</div></div>` : ''}
+    ${upcomingHol.length ? html`<div class="card pad"><h3>Prochaines vacances scolaires</h3><div class="row">${upcomingHol.map((h) => html`<a class="chip" href="/activites?holidays=1&from=${h.start}&to=${h.end}">${h.name} : ${fmtDate(h.start)} → ${fmtDate(h.end)}</a>`)}</div></div>` : ''}
     <div class="card pad">
       <div class="row between" style="margin-bottom:12px"><a class="btn btn-ghost btn-sm" href="/calendrier?mois=${prev}">←</a><h2 style="margin:0;text-transform:capitalize">${MONTHS_LONG[m - 1]} ${y}</h2><a class="btn btn-ghost btn-sm" href="/calendrier?mois=${next}">→</a></div>
       <div class="cal-grid">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => html`<div class="dow">${d}</div>`)}${cells}</div>
@@ -644,7 +642,7 @@ addRoute('/favoris', async () => {
   else if (state.favs.size) items = (await api('/api/listings?' + new URLSearchParams({ ids: [...state.favs].join(','), limit: 100 }))).items;
   return html`<div class="page-head"><div class="container"><h1>Mes favoris</h1><p>${state.me ? 'Retrouvez les annonces enregistrées sur tous vos appareils.' : 'Vos favoris sont enregistrés sur cet appareil. Créez un compte pour les retrouver partout et recevoir des alertes.'}</p></div></div>
   <div class="container" style="padding:20px 16px 40px">${items.length ? html`<div class="grid cards">${items.map(listingCard)}</div>`
-    : html`<div class="empty"><div class="ico">❤️</div><h3>Aucun favori pour le moment</h3><p>Touchez le cœur sur une annonce pour l'enregistrer. Les annonces expirées disparaissent automatiquement.</p><a class="btn btn-primary" href="/activites">Explorer les activités</a></div>`}
+    : html`<div class="empty"><h3>Aucun favori pour le moment</h3><p>Touchez le cœur sur une annonce pour l'enregistrer. Les annonces expirées disparaissent automatiquement.</p><a class="btn btn-primary" href="/activites">Explorer les activités</a></div>`}
   ${!state.me ? html`<p class="center" style="margin-top:18px"><a href="/inscription">Créer un compte parent</a></p>` : ''}</div>`;
 });
 

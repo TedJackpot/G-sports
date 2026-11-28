@@ -497,9 +497,7 @@ table.tbl tr:last-child td { border-bottom: 0; }
 .ssr { padding: 24px var(--gutter); max-width: var(--container); margin: 0 auto; }
 .fade-in { animation: fadeIn .35s var(--ease) both; }
 @keyframes fadeIn { from { opacity: 0; } }
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print { .site-header, .bottom-nav, .site-footer, .sticky-cta, aside .btn { display: none !important; } }
 
 /* =====================================================================
@@ -632,7 +630,7 @@ fieldset legend { font-family: var(--serif); text-transform: uppercase; font-wei
    Fond menthe, vagues blanches, cartes blanches arrondies, titres or,
    pastilles rondes, en-tête blanc, boutons bleu-vert.
    ===================================================================== */
-:root { --mint: #CFF0E8; --mint-2: #E6F7F2; --gold: #C79A2B; --gold-2: #E2B850; --teal: #1D5F66; --teal-2: #2A7C84; }
+:root { --mint: #CFF0E8; --mint-2: #E6F7F2; --gold: #C79A2B; --gold-2: #E2B850; --teal: #1D5F66; --teal-2: #2A7C84; --gold-ink: #8F660F; }
 body { background: #fff; }
 .site-header { background: #fff; color: var(--ink); box-shadow: 0 2px 14px rgba(14,34,56,.08); }
 .main-nav a { color: var(--ink-soft); }
@@ -665,18 +663,19 @@ body { background: #fff; }
 .bcenter { grid-area: center; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 6px; }
 .tagline { font-family: var(--serif); font-weight: 700; text-transform: uppercase; font-size: clamp(1.05rem, 2vw, 1.35rem); color: var(--ink); letter-spacing: .03em; margin: 8px 0 16px; line-height: 1.15; }
 .mini-search { display: flex; flex-wrap: wrap; gap: 6px; background: #fff; padding: 6px; border-radius: 30px; box-shadow: 0 10px 26px rgba(29,95,102,.18); width: min(560px, 100%); }
-.mini-search input, .mini-search select { flex: 1 1 140px; min-width: 0; border: 0; background: var(--mint-2); border-radius: 30px; padding: 10px 14px; font-size: .95rem; outline: none; }
+.mini-search input, .mini-search select { flex: 1 1 140px; min-width: 0; border: 0; background: var(--mint-2); border-radius: 30px; padding: 10px 14px; font-size: 1rem; }
+.mini-search input:focus-visible, .mini-search select:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
 .mini-search .btn { border-radius: 30px; padding: 10px 22px; }
 .bcard { display: flex; flex-direction: column; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 28px rgba(29,95,102,.16); text-decoration: none !important; transition: transform .2s var(--ease), box-shadow .2s; }
 .bcard:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(29,95,102,.24); }
-.btitle { margin: 0; padding: 12px 10px 10px; text-align: center; font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-weight: 800; color: var(--gold);
-  background: linear-gradient(180deg, #D9AE3F, #B9861E); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.btitle { margin: 0; padding: 12px 10px 10px; text-align: center; font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-weight: 800; color: var(--gold-ink); }
+.btitle a { color: inherit; text-decoration: none; }
 .bphoto { position: relative; flex: 1; }
 .bphoto img { width: 100%; height: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
 @media (min-width: 900px) { .bphoto img { aspect-ratio: 5/4; } }
 .age-badges { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
 .age-badge, .count-badge { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 800; font-size: 1rem; color: #fff; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; transition: transform .15s; }
-.age-badge.c0 { background: #C99A2E; } .age-badge.c1 { background: #2A8C84; } .age-badge.c2 { background: #3D5A80; }
+.age-badge.c0 { background: #9C6F10; } .age-badge.c1 { background: #1F7A73; } .age-badge.c2 { background: #3D5A80; }
 .age-badge:hover { transform: scale(1.1); }
 .count-badge { position: absolute; top: 10px; left: 10px; background: var(--teal); cursor: default; }
 .promises { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -735,7 +734,7 @@ body { background: #fff; }
 .lcard h3 { color: var(--teal); font-size: 1.55rem; }
 .lcard .mini li { background: var(--mint-2); color: var(--teal); }
 .lcard-foot { border-top: 2px dotted var(--mint); }
-.lcard .price { color: var(--gold); background: linear-gradient(180deg, #D9AE3F, #B9861E); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lcard .price { color: var(--gold-ink); }
 .lcard-fav { right: 12px; top: 12px; }
 .lcard-fav .fav-btn { background: rgba(255,255,255,.95); border: 0; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
 /* Vue liste : cartes horizontales */
@@ -773,7 +772,7 @@ body { background: #fff; }
 .doc-head-row .avatar { background: var(--teal); color: #fff; border: 6px solid #fff; box-shadow: 0 12px 28px rgba(29,95,102,.25); }
 .doc-sec h2 { color: var(--teal); }
 .facts dt { color: var(--gold); }
-.price-line b, .price-big { color: var(--gold); background: linear-gradient(180deg, #D9AE3F, #B9861E); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.price-line b, .price-big { color: var(--gold-ink); }
 .contact-card { background: #fff; }
 .contact-card .kicker { color: var(--teal); }
 .gallery img { border-radius: 16px; box-shadow: 0 8px 20px rgba(29,95,102,.14); }
@@ -788,3 +787,62 @@ body { background: #fff; }
 fieldset legend { color: var(--teal); }
 .auth-wrap { background: radial-gradient(60% 50% at 50% 0%, #fff 0, #fff 50%, transparent 51%), var(--mint); }
 .empty { border-color: var(--mint); }
+
+/* =====================================================================
+   Finitions premium
+   ===================================================================== */
+/* Surfaces du navigateur aux couleurs du site */
+::selection { background: var(--gold-2); color: var(--ink); }
+html { scrollbar-color: var(--teal-2) var(--mint-2); accent-color: var(--teal); }
+input, textarea { caret-color: var(--teal); }
+a:hover { text-underline-offset: 3px; }
+.price, .price-big, .price-line b, .kpi b, .count-badge, .age-circle { font-variant-numeric: tabular-nums; }
+h1, h2, .tagline, .section-head h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Carte « Programmes par âge » : la photo reste visible, les âges forment une bande cliquable */
+.b-age .bphoto { flex: 1 1 auto; min-height: 0; }
+.b-age .bphoto img { aspect-ratio: 16 / 9; }
+.age-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 8px 12px; }
+.age-strip .age-badge { width: 40px; height: 40px; font-size: .9rem; border-width: 2px; box-shadow: 0 3px 8px rgba(29,95,102,.22); text-decoration: none; }
+.age-strip .age-badge:hover, .age-strip .age-badge:focus-visible { transform: translateY(-2px) scale(1.06); }
+.b-age:hover { transform: none; }
+@media (max-width: 899px) { .age-strip .age-badge { width: 34px; height: 34px; font-size: .8rem; } .age-strip { gap: 4px; padding: 8px 4px 10px; } }
+
+/* Recherche rapide : un seul bloc net, champ prioritaire sur mobile */
+.mini-search { align-items: center; }
+.mini-search .btn { flex: none; }
+@media (max-width: 599px) {
+  .mini-search { border-radius: 22px; }
+  .mini-search input { flex-basis: 100%; }
+  .mini-search select { flex: 1 1 0; }
+  /* Le logo de l'en-tête suffit sur téléphone : la tagline porte l'accueil */
+  .bcenter .wordmark.xl { display: none; }
+  .tagline { font-size: 1.3rem; margin-top: 0; }
+  .bento-hero { padding-top: 18px; }
+}
+
+/* Promesses : coche dessinée, cartes plus compactes */
+.promises li::before { content: ''; background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 16px no-repeat; }
+@media (max-width: 699px) { .promises { gap: 8px; } .promises li { padding: 12px 14px 12px 50px; } .promises li::before { top: 12px; } }
+
+/* Profondeur unifiée : ombres teintées, décalées et douces */
+.bcard, .lcard, .pcard, .promises li, .more-fams a { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+.more-fams a:hover { transform: translateY(-2px); }
+.pro-band h2 { margin-top: 0; }
+
+/* Icônes SVG remplaçant les émojis */
+.notif-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--mint-2); color: var(--teal); }
+.done-ic { width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: #fff; }
+.chip svg { vertical-align: -2px; margin-left: 2px; }
+
+/* Barre latérale des filtres : défilement discret */
+.filters { scrollbar-width: thin; }
+
+@media (prefers-reduced-motion: reduce) { .bcard:hover, .lcard:hover, .age-strip .age-badge:hover { transform: none; } }
+
+/* Pied de carte : tarif puis échéance, sans débordement */
+.lcard-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+.lcard-body { padding-right: 16px; }
+/* Messages : cadre teinté complet plutôt qu'un liseré latéral */
+.notice, .notice.warn, .notice.err, .notice.ok, .notice.demo { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-left-width: 1px; border-radius: 12px; }
