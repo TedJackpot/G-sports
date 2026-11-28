@@ -73,6 +73,7 @@ export const PICTO_KEYS = Object.keys(DRAW);
 const GROUP_PHOTOS = {
   'sports-collectifs': 'football-entrainement', 'sports-individuels': 'multisport', 'arts-martiaux': 'arts-martiaux',
   aquatique: 'natation-cours', nature: 'exploration-nature',
+  danse: 'danse', arts: 'arts-peinture', 'bien-etre': 'bien-etre',
 };
 const CAT_PHOTOS = {
   football: 'football-entrainement', futsal: 'football-jonglage', basketball: 'basket-dribble',
@@ -81,6 +82,9 @@ const CAT_PHOTOS = {
   'natation-debutant': 'natation-cours', 'natation-perfectionnement': 'natation-dos', 'natation-competition': 'natation-groupe', natation: 'natation-cours',
   'stages-aquatiques': 'natation-groupe', 'aquagym-jeunes': 'natation-initiation', randonnee: 'randonnee-foret', 'camping-encadre': 'camp-nature',
   'decouverte-de-la-nature': 'exploration-nature', excursions: 'exploration-nature', 'observation-de-la-faune': 'exploration-nature', 'camps-de-vacances': 'camp-nature',
+  'afro-dance': 'danse', 'expression-corporelle': 'danse', 'zumba-kids': 'danse', 'danses-traditionnelles': 'danse-2', choregraphie: 'danse-2',
+  dessin: 'arts-peinture', 'ateliers-creatifs': 'arts-peinture', peinture: 'arts-peinture-2',
+  'yoga-adultes': 'bien-etre-2', relaxation: 'bien-etre', respiration: 'bien-etre',
 };
 // Activité précise : seulement une photo de cette activité. Famille entière : photo de la famille.
 export function photoFor(catSlug, groupSlug, small = true) {

@@ -141,6 +141,9 @@ const MATCHING_PHOTOS = {
   natation: 'natation-cours', 'stages-aquatiques': 'natation-groupe', 'aquagym-jeunes': 'natation-initiation',
   randonnee: 'randonnee-foret', 'camping-encadre': 'camp-nature', 'decouverte-de-la-nature': 'exploration-nature',
   excursions: 'exploration-nature', 'observation-de-la-faune': 'exploration-nature', 'camps-de-vacances': 'camp-nature',
+  'afro-dance': 'danse', 'expression-corporelle': 'danse', 'zumba-kids': 'danse', 'danses-traditionnelles': 'danse-2', choregraphie: 'danse-2',
+  dessin: 'arts-peinture', 'ateliers-creatifs': 'arts-peinture', peinture: 'arts-peinture-2',
+  'yoga-adultes': 'bien-etre-2', relaxation: 'bien-etre', respiration: 'bien-etre',
 };
 function matchingPhoto(catSlug) { return MATCHING_PHOTOS[catSlug] ? `/img/photos/${MATCHING_PHOTOS[catSlug]}.jpg` : null; }
 function serializeListing(l, full = false) {

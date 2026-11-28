@@ -193,7 +193,7 @@ async function explorePage(ctx, preset = {}) {
   const data = await api('/api/listings?' + new URLSearchParams({ ...toApiQuery(f), limit: 24 }));
   const city = f.city ? cityBySlug(f.city) : null;
   const desc = describe(f);
-  const title = preset.title || (desc ? `Activités ${desc}` : 'Explorer les activités');
+  const title = preset.title || (desc ? (/^activités/i.test(desc) ? desc : `Activités ${desc}`) : 'Explorer les activités');
   setMeta(title, preset.sub || 'Recherchez une activité par ville, âge, catégorie et tarif partout au Gabon.');
   const chk = (name, label, extra = '') => html`<label class="check"><input type="checkbox" name="${name}" value="1" ${f[name] === '1' ? 'checked' : ''} ${raw(extra)}> ${label}</label>`;
   const multi = (name, list) => { const cur = String(f[name] || '').split(','); return list.map(([v, l]) => html`<label class="check"><input type="checkbox" data-multi name="${name}" value="${v}" ${cur.includes(v) ? 'checked' : ''}> ${l}</label>`); };

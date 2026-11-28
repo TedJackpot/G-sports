@@ -93,6 +93,7 @@ Remarques serverless : la limitation des tentatives est tenue en mémoire par in
 - **Liste des villes et coordonnées** : 51 communes et localités saisies à partir de données publiques générales, coordonnées approximatives. À compléter et vérifier dans l'administration (Provinces & villes).
 - **Textes juridiques** (conditions, confidentialité) : modèles à faire valider au regard du droit gabonais de la protection des données.
 - **Photos fournies** : vérifier les droits d'utilisation (certaines portent des logos de marques ou de fondations) et l'accord des personnes photographiées.
+- **Photos Pexels** (licence Pexels, usage commercial libre, sans attribution obligatoire) : `danse` (n° 40524445), `danse-2` (30575206), `arts-peinture` (7025972), `arts-peinture-2` (7025967), `bien-etre` (5163858), `bien-etre-2` (8173547) – pexels.com/photo/<n°>.
 - **Emails** : aucun service payant n'est branché ; les emails sont écrits dans `data/outbox.log` en attendant un fournisseur gratuit (`server/mailer.js`). Les notifications in-app fonctionnent.
 - **Notifications push** : préparées côté PWA mais non activées (nécessitent des clés VAPID côté serveur).
 - **Mot de passe oublié** : actuellement via le formulaire de contact ; un lien de réinitialisation par email sera possible dès qu'un service d'email sera branché.
