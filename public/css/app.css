@@ -855,11 +855,11 @@ p { text-wrap: pretty; }
 
 /* =====================================================================
    Raffinement « Forêt & Or » — version institutionnelle haut de gamme
-   Vert profond, or, ivoire ; titres Fraunces, texte Manrope ;
+   Vert profond, or, ivoire ; titres Newsreader, texte Manrope ;
    étiquettes sportives en Barlow Condensed (inchangées).
    ===================================================================== */
 :root {
-  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --sans: 'Manrope', 'Segoe UI', Arial, sans-serif;
   --teal: #0E4743; --teal-2: #17605A;
   --mint: #DCEDE5; --mint-2: #EEF5F1;

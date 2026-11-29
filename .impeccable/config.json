@@ -38,6 +38,24 @@
         ],
         "createdAt": "2026-11-28T22:59:35.877Z",
         "reason": "rgba(14,34,56) is the ink-navy elevation shadow with a 14px offset on a light mint page, not a glow"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/offline.html"
+        ],
+        "createdAt": "2026-11-29T23:53:37.618Z",
+        "reason": "user confirmed: chose the 'Raffiner l'actuel' direction described as vert profond, or, ivoire"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/css/app.css"
+        ],
+        "createdAt": "2026-11-29T23:53:38.025Z",
+        "reason": "user confirmed: chose the 'Raffiner l'actuel' direction described as vert profond, or, ivoire"
       }
     ]
   }
