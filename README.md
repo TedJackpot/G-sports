@@ -72,6 +72,7 @@ Variables d'environnement du projet Vercel (jamais exposées au navigateur) :
 | `DATABASE_URL` | Connexion PostgreSQL Supabase via le pooler (port 6543) avec le rôle dédié `gsports_app`, limité au schéma `gsports` |
 | `BLOB_READ_WRITE_TOKEN` | Stockage des photos (ajouté automatiquement en reliant un Blob store au projet) |
 | `SITE_URL` | Adresse publique, ex. `https://g-sports.vercel.app` (sitemap, Open Graph) |
+| `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` | Facultatif : jeton de la balise meta de Search Console / Bing Webmaster Tools |
 | `CRON_SECRET` | Secret aléatoire protégeant la tâche quotidienne |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Crée le premier administrateur au démarrage si aucun n'existe (à retirer ensuite) |
 | `TRUST_PROXY=1` | Lit l'adresse IP réelle pour la limitation des tentatives |

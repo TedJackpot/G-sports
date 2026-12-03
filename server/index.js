@@ -219,6 +219,9 @@ async function buildPage(req) {
     `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc.slice(0, 300))}">`,
     `<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(abs(image))}"><meta property="og:image:alt" content="${esc(title)}">`,
     `<meta property="og:locale" content="fr_GA"><meta name="twitter:card" content="summary_large_image">`,
+    // Search Console / Bing : jetons publics fournis par variables d'environnement
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? [`<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">`] : []),
+    ...(process.env.BING_SITE_VERIFICATION ? [`<meta name="msvalidate.01" content="${esc(process.env.BING_SITE_VERIFICATION)}">`] : []),
     ...ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`),
   ].join('\n  ');
   const html = template().replace('<!--META-->', meta).replace('<!--SSR-->', ssr);
