@@ -18,6 +18,9 @@ function section(title, sub, link, body, { linkLabel = 'Tout voir', tone = '' } 
     <header class="section-head"><div><h2>${title}</h2>${sub ? html`<p>${sub}</p>` : ''}</div>
       ${link ? html`<a class="more" href="${link}">${linkLabel} →</a>` : ''}</header>${body}</div></section>`;
 }
+function heroImg(name, alt, eager) {
+  return html`<img src="${photo(name)}" srcset="${photo(name, true)} 640w, ${photo(name)} 1600w" sizes="(max-width: 899px) 50vw, 300px" width="1600" height="900" alt="${alt}" decoding="async" ${raw(eager ? 'fetchpriority="high"' : 'loading="lazy"')}>`;
+}
 // État du sélecteur de l'accueil
 const finder = { what: '', age: '', city: '' };
 function finderUrl() {
@@ -67,12 +70,12 @@ addRoute('/', async () => {
     <div class="bento">
       <div class="bcard b-age">
         <h2 class="btitle"><a href="/activites">Programmes par âge</a></h2>
-        <div class="bphoto"><img src="${photo('basket-joie')}" alt="Enfants souriants courant avec des ballons de basket"></div>
+        <div class="bphoto">${heroImg('basket-joie', "Enfants souriants courant avec des ballons de basket", true)}</div>
         <nav class="age-strip" aria-label="Choisir un âge">${Object.entries(AGE_GROUP_LABELS).map(([k, l], i) => html`<a class="age-badge c${i % 3}" href="/activites?age=t:${k}" title="${l}" aria-label="${l}">${({ adultes: '18+', seniors: '60+' })[k] || l.replace(' ans', '')}</a>`)}</nav>
       </div>
       <div class="bcenter">
         <span class="wordmark xl"><b>G</b>-Sports</span>
-        <p class="tagline">Activités sportives et culturelles<br>dès 5 ans, pour toute la famille, partout au Gabon</p>
+        <h1 class="tagline">Activités sportives et culturelles<br>dès 5 ans, pour toute la famille, partout au Gabon</h1>
         <form class="mini-search" data-form="hero-search" role="search">
           <input name="q" list="dl-acts" placeholder="Foot, danse, judo…" aria-label="Activité recherchée" autocomplete="off">
           ${citySelect('city', prefCityObj?.slug, { placeholder: 'Ville', cls: '' })}
@@ -82,23 +85,23 @@ addRoute('/', async () => {
       </div>
       <a class="bcard b-team" href="/activites?what=g:sports-collectifs">
         <h2 class="btitle">Sports d'équipe</h2>
-        <div class="bphoto"><img src="${photo('football-entrainement')}" alt="Jeunes footballeurs à l'entraînement">${countBadge('sports-collectifs')}</div>
+        <div class="bphoto">${heroImg('football-entrainement', "Jeunes footballeurs à l'entraînement", true)}${countBadge('sports-collectifs')}</div>
       </a>
       <a class="bcard b-indiv" href="/activites?what=g:arts-martiaux">
         <h2 class="btitle">Arts martiaux</h2>
-        <div class="bphoto"><img src="${photo('arts-martiaux')}" alt="Enfants en boxe éducative">${countBadge('arts-martiaux')}</div>
+        <div class="bphoto">${heroImg('arts-martiaux', "Enfants en boxe éducative", false)}${countBadge('arts-martiaux')}</div>
       </a>
       <a class="bcard b-camp" href="/stages">
         <h2 class="btitle">Stages vacances</h2>
-        <div class="bphoto"><img src="${photo('basket-ciel')}" alt="Enfants lançant des ballons vers le panier pendant un stage">${home.camps.length ? html`<span class="count-badge">${home.camps.length}</span>` : ''}</div>
+        <div class="bphoto">${heroImg('basket-ciel', "Enfants lançant des ballons vers le panier pendant un stage", false)}${home.camps.length ? html`<span class="count-badge">${home.camps.length}</span>` : ''}</div>
       </a>
       <a class="bcard b-swim" href="/activites?what=g:aquatique">
         <h2 class="btitle">Natation</h2>
-        <div class="bphoto"><img src="${photo('natation-initiation')}" alt="Enfants en cours de natation avec une monitrice">${countBadge('aquatique')}</div>
+        <div class="bphoto">${heroImg('natation-initiation', "Enfants en cours de natation avec une monitrice", false)}${countBadge('aquatique')}</div>
       </a>
       <a class="bcard b-nature" href="/activites?what=g:nature">
         <h2 class="btitle">Nature & aventure</h2>
-        <div class="bphoto"><img src="${photo('exploration-nature')}" alt="Jeunes explorant la forêt avec une carte">${countBadge('nature')}</div>
+        <div class="bphoto">${heroImg('exploration-nature', "Jeunes explorant la forêt avec une carte", false)}${countBadge('nature')}</div>
       </a>
     </div>
     <ul class="promises">

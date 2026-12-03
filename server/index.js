@@ -126,11 +126,11 @@ const STATIC_PAGES = {
   '/publier': ['Publier une annonce – G-Sports', 'Clubs, coachs, associations : présentez vos activités, tarifs et modalités d’inscription aux familles.'],
   '/connexion': ['Connexion – G-Sports', DEFAULT_DESC], '/inscription': ['Créer un compte parent – G-Sports', DEFAULT_DESC],
   '/inscription-pro': ['Référencer mon activité – G-Sports', 'Compte professionnel pour clubs, salles, associations, coachs et organisateurs.'],
-  '/favoris': ['Mes favoris – G-Sports', DEFAULT_DESC], '/a-propos': ['À propos de G-Sports', DEFAULT_DESC],
+  '/favoris': ['Mes favoris – G-Sports', DEFAULT_DESC], '/a-propos': ['À propos de G-Sports', 'G-Sports réunit les activités sportives, culturelles et de loisirs proposées par les clubs, associations et coachs du Gabon, pour tous dès 5 ans.'],
   '/comment-ca-marche': ['Comment fonctionne G-Sports ?', 'Trouver une activité en moins de 30 secondes, comparer tarifs et modalités d’inscription, contacter directement le club ou le coach.'],
-  '/contact': ['Contacter G-Sports', DEFAULT_DESC], '/faq': ['Questions fréquentes – G-Sports', DEFAULT_DESC],
-  '/conditions': ["Conditions d'utilisation – G-Sports", DEFAULT_DESC], '/confidentialite': ['Politique de confidentialité – G-Sports', DEFAULT_DESC],
-  '/signalement': ['Signaler un contenu – G-Sports', DEFAULT_DESC], '/modeles': ["Modèles d'annonces – G-Sports", 'Modèles prêts à l\'emploi pour publier rapidement une activité, un stage ou un camp.'],
+  '/contact': ['Contacter G-Sports', 'Une question, une suggestion ou un partenariat ? Écrivez à l’équipe G-Sports.'], '/faq': ['Questions fréquentes – G-Sports', 'Inscription, tarifs, sécurité des enfants, publication d’annonces : les réponses aux questions les plus posées sur G-Sports.'],
+  '/conditions': ["Conditions d'utilisation – G-Sports", 'Règles d’utilisation de G-Sports pour les familles, les participants et les professionnels.'], '/confidentialite': ['Politique de confidentialité – G-Sports', 'Données collectées, finalités, durée de conservation et droits des utilisateurs de G-Sports.'],
+  '/signalement': ['Signaler un contenu – G-Sports', 'Signalez une annonce, un profil ou un comportement inapproprié à la modération de G-Sports.'], '/modeles': ["Modèles d'annonces – G-Sports", 'Modèles prêts à l\'emploi pour publier rapidement une activité, un stage ou un camp.'],
   '/securite': ['Sécurité et protection des mineurs – G-Sports', 'Nos engagements pour la protection des enfants et des données personnelles.'],
 };
 const PRIVATE_PREFIXES = ['/espace-parent', '/espace-pro', '/admin', '/demandes', '/favoris', '/connexion', '/inscription'];
@@ -199,6 +199,16 @@ async function buildPage(req) {
   }
   if (PRIVATE_PREFIXES.some(x => p.startsWith(x))) robots = 'noindex,nofollow';
   title = title || 'G-Sports';
+  if (!ssr && status === 200) {
+    const groups = await db.prepare('SELECT slug, name FROM category_groups ORDER BY sort').all();
+    ssr = `<div class="ssr container"><h1>${esc(title.replace(/^G-Sports\s*–\s*/, '').replace(/\s*[|–]\s*G-Sports$/, ''))}</h1><p>${esc(desc)}</p><nav aria-label="Rubriques"><ul>`
+      + [['/activites', 'Toutes les activités'], ['/stages', 'Stages'], ['/camps', 'Camps'], ['/clubs', 'Clubs et salles'], ['/coachs', 'Coachs'], ['/carte', 'Carte du Gabon'], ['/comment-ca-marche', 'Comment ça marche'], ['/inscription-pro', 'Référencer mon activité']]
+        .concat(groups.map(g => [`/activites?what=g:${g.slug}`, g.name])).map(([u, l]) => `<li><a href="${esc(u)}">${esc(l)}</a></li>`).join('') + '</ul></nav></div>';
+  }
+  if (p === '/') ld.push({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': SITE_URL + '/#org', name: 'G-Sports', url: SITE_URL + '/', logo: SITE_URL + '/img/icons/icon-512.png', areaServed: { '@type': 'Country', name: 'Gabon' } },
+    { '@type': 'WebSite', '@id': SITE_URL + '/#site', name: 'G-Sports', url: SITE_URL + '/', inLanguage: 'fr', publisher: { '@id': SITE_URL + '/#org' } }] });
+  if (!/G-Sports/.test(title)) title += ' | G-Sports';
   const canonical = SITE_URL + (p === '/' ? '/' : p);
   const meta = [
     `<title>${esc(title)}</title>`,
@@ -207,7 +217,7 @@ async function buildPage(req) {
     `<link rel="canonical" href="${esc(canonical)}">`,
     `<meta property="og:type" content="website"><meta property="og:site_name" content="G-Sports">`,
     `<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc.slice(0, 300))}">`,
-    `<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(abs(image))}">`,
+    `<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(abs(image))}"><meta property="og:image:alt" content="${esc(title)}">`,
     `<meta property="og:locale" content="fr_GA"><meta name="twitter:card" content="summary_large_image">`,
     ...ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`),
   ].join('\n  ');

@@ -1,0 +1,18 @@
+# G-Sports
+
+> Plateforme gratuite qui recense les activités sportives, culturelles, éducatives et de loisirs proposées au Gabon par les clubs, associations, salles et coachs, pour tous dès 5 ans (enfants, ados, adultes, seniors). Chaque annonce indique le tarif, l'âge, les horaires, la ville et les modalités d'inscription ; les familles contactent directement l'organisateur. G-Sports ne vend rien et ne prend aucune commission.
+
+## Trouver une activité
+
+- [Toutes les activités](https://g-sports-nu.vercel.app/activites): recherche par ville, âge, discipline, tarif et disponibilités
+- [Stages](https://g-sports-nu.vercel.app/stages) et [camps](https://g-sports-nu.vercel.app/camps) pendant les vacances scolaires
+- [Clubs et salles](https://g-sports-nu.vercel.app/clubs) et [coachs indépendants](https://g-sports-nu.vercel.app/coachs)
+- [Carte du Gabon](https://g-sports-nu.vercel.app/carte): activités par province et par ville (9 provinces)
+- [Calendrier](https://g-sports-nu.vercel.app/calendrier) des inscriptions, stages et camps
+
+## Comprendre le service
+
+- [Comment ça marche](https://g-sports-nu.vercel.app/comment-ca-marche)
+- [Questions fréquentes](https://g-sports-nu.vercel.app/faq)
+- [Sécurité et protection des mineurs](https://g-sports-nu.vercel.app/securite)
+- [Référencer une activité](https://g-sports-nu.vercel.app/inscription-pro) (clubs, associations, coachs, organisateurs)
